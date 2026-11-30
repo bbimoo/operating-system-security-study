@@ -2,7 +2,7 @@
 
 ## 범위
 
-- OS_Se_10_2026_Race_Condition-fin.pdf (p.38~48) + OS_Se_11_2026_Dirty COW-fin.pdf (p.1~8)
+- OS_Se_10_2026_Race_Condition-fin.pdf (p.38-48) + OS_Se_11_2026_Dirty COW-fin.pdf (p.1-8)
   - TOCTTOU 방어 4가지(원자적 연산, 반복 검사, Sticky Symlink Protection, 최소 권한의 원칙), Copy-On-Write와 페이지 테이블
 - OS_Se_11_2026_Dirty COW-fin.pdf (p.9~23)
   - `mmap()`과 `memcpy()`, MAP_SHARED vs MAP_PRIVATE, `madvise(MADV_DONTNEED)`, `/proc/self/mem`, 읽기 전용 파일 매핑 실험
@@ -32,7 +32,7 @@ if (!access("/tmp/XYZ", W_OK)) {      // TOC : 실제 사용자(RUID)가 쓸 수
 
 ⇒ 검사와 사용이 **서로 다른 시점 + 서로 다른 ID 기준**이라 공격이 가능함.
 
-### 1. 방어 기법 4가지 개요 (p.38) ★
+### 1. 방어 기법 4가지 개요 (p.38)
 
 | 방어 기법 | 목표 |
 |---|---|
@@ -105,7 +105,7 @@ if (stat1.st_ino == stat2.st_ino && stat2.st_ino == stat3.st_ino)
 - `/etc/passwd`가 아닌 다른 파일이 세 번 열리는 건 괜찮음 → 세 번 모두 같은 inode면 정상 파일.
 - **확률을 낮출 뿐 완전히 막는 것은 아님.**
 
-### 4. Sticky Symlink Protection (p.42~44) ★
+### 4. Sticky Symlink Protection (p.42~44)
 
 #### 4-1. 설정
 
@@ -160,7 +160,7 @@ int main() {
 - 즉, **root가 만든 링크가 아니면 따라가지 않으므로** 공격자가 만든 `/tmp/XYZ → /etc/passwd` 링크가 무력화됨.
 - 강의 노트 : TOCTTOU 공격에 대한 **가장 직접적인 방어책**은 sticky symlink protection.
 
-### 5. Principle of Least Privilege (p.45~47) ★
+### 5. Principle of Least Privilege (p.45~47)
 
 > **최소 권한의 원칙** : 프로그램은 작업에 필요한 것보다 **더 많은 권한을 사용하면 안 됨.**
 
@@ -219,7 +219,7 @@ seteuid(eff_uid);            // 필요하면 root 권한 복구 (본래 상태�
 | 프로세스의 핵심 자료구조 | **PCB** (어떤 레지스터를 쓰는지 등 문맥 정보) |
 | 64bit 주소 공간 | 48bit만 사용 → 2^48 = **256TB** |
 
-### 7. Copy-On-Write (COW) (Dirty COW p.3~8) ★
+### 7. Copy-On-Write (COW) (Dirty COW p.3~8)
 
 #### 7-1. 정의 (p.4)
 
@@ -319,7 +319,7 @@ P2 ─┘
 - 메모리 매핑은 **파일을 읽고 쓰는 것과 비슷한 연산**을 메모리로 하는 것.
 - 참고 : 백업할 때 통째로 copy하는 명령(dump), 메모리 덤프처럼 "통째로 다룬다"는 감각.
 
-### 2. Memory Mapping using `mmap()` (p.12~14) ★
+### 2. Memory Mapping using `mmap()` (p.12~14)
 
 > **`mmap()`** : 호출한 프로세스의 **가상 주소 공간에 매핑**을 만듦. 파일 기반(file-backed) 매핑이면 **파일 내용을 메모리처럼** 접근할 수 있음.
 
@@ -395,7 +395,7 @@ void *memcpy(void *dest, const void *src, size_t n);   // src → dest로 n바�
 
 - 주의 : `memcpy`는 널 문자를 붙이지 않음. 문자열로 출력하려면 끝에 `'\0'`이 있어야 함.
 
-### 3. MAP_SHARED vs MAP_PRIVATE (p.15~16) ★★
+### 3. MAP_SHARED vs MAP_PRIVATE (p.15~16)
 
 ```text
 MAP_SHARED                              MAP_PRIVATE (쓰기 발생 후)
@@ -428,7 +428,7 @@ P2 가상주소 ─┘                          P2 가상주소 ──→ [ 원�
 
 > **Dirty COW** : private copy에만 적용되어야 할 변경이 **원본 파일 쪽 page-cache 페이지에 적용**되는 취약점. MAP_PRIVATE의 격리를 깨뜨림.
 
-### 4. Discard Copied Memory — `madvise()` (p.17) ★
+### 4. Discard Copied Memory — `madvise()` (p.17)
 
 ```c
 int madvise(void *addr, size_t length, int advice);
@@ -467,7 +467,7 @@ $ cat /zzz
 
 ☞ private copy를 수정하는 데는 **원본 파일의 쓰기 권한이 필요 없음** — 이게 Dirty COW의 출발점.
 
-### 6. `/proc/self/mem` — 커널을 통한 쓰기 경로 (p.19~20) ★
+### 6. `/proc/self/mem` — 커널을 통한 쓰기 경로 (p.19~20)
 
 **문제** : PROT_READ 매핑은 사용자 공간의 일반 store(`memcpy`)를 막음. 그런데 MAP_PRIVATE면 "허용된 수정은 private에 머물러야" 하므로 **다른 경로**로는 쓸 수 있음.
 
@@ -494,7 +494,7 @@ $ cat /zzz
 
 ☞ Dirty COW 변형에서는 **`/proc/self/mem`을 통한 write**와 **`madvise(MADV_DONTNEED)`가 경쟁(race)** → write가 private copy가 아니라 **파일 쪽 페이지를 수정**하게 됨.
 
-### 7. 실험: 읽기 전용 파일 매핑 코드 (p.21~23) ★★
+### 7. 실험: 읽기 전용 파일 매핑 코드 (p.21~23)
 
 ```c
 int main(int argc, char *argv[])
